@@ -1,0 +1,78 @@
+{
+  "plugin_id": "dancoto.tracker.webhook",
+  "version": "0.1.0",
+  "checksum": "__CHECKSUM__",
+  "silo_api_version": "v1",
+  "metadata": {
+    "configuration_check": true
+  },
+  "supported_platforms": [
+    { "os": "darwin", "arch": "arm64" },
+    { "os": "linux", "arch": "amd64" },
+    { "os": "linux", "arch": "arm64" }
+  ],
+  "global_config_schema": [
+    {
+      "key": "webhook",
+      "title": "Tracker Sync Webhook",
+      "description": "HTTP endpoint on your silo-tracker-sync server that receives Silo playback and catalog events.",
+      "json_schema": "{\"type\":\"object\",\"properties\":{\"url\":{\"type\":\"string\",\"minLength\":1},\"secret\":{\"type\":\"string\"},\"timeout_seconds\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":9}},\"required\":[\"url\"],\"additionalProperties\":false}",
+      "required": true,
+      "admin_form": {
+        "submit_label": "Save webhook settings",
+        "fields": [
+          {
+            "key": "url",
+            "label": "Webhook URL",
+            "description": "Full URL to the silo-tracker-sync webhook endpoint (for example, http://silo-tracker-sync:3000/webhook).",
+            "control": "ADMIN_FORM_CONTROL_TEXT",
+            "required": true
+          },
+          {
+            "key": "secret",
+            "label": "Shared Secret",
+            "description": "Optional secret sent in the X-Webhook-Secret header. Must match [silo].webhook_secret in silo-tracker-sync if configured.",
+            "control": "ADMIN_FORM_CONTROL_PASSWORD",
+            "secret": true,
+            "required": false
+          },
+          {
+            "key": "timeout_seconds",
+            "label": "Request Timeout (seconds)",
+            "description": "HTTP request timeout per event delivery (1-9 seconds, default 5). Must remain below Silo's 10-second event delivery deadline.",
+            "control": "ADMIN_FORM_CONTROL_NUMBER",
+            "default_value": 5,
+            "required": false
+          }
+        ]
+      }
+    }
+  ],
+  "capabilities": [
+    {
+      "type": "event_consumer.v1",
+      "id": "tracker-webhook",
+      "display_name": "Tracker Sync Webhook",
+      "description": "Forwards Silo playback start/stop and catalog change events to an external silo-tracker-sync webhook receiver.",
+      "subscriptions": [
+        "session.started",
+        "session.stopped",
+        "catalog.library.changed",
+        "catalog.item.changed"
+      ]
+    }
+  ],
+  "category": "Integrations",
+  "presentation": {
+    "display_name": "Tracker Sync Webhook",
+    "summary": "Forward Silo playback and catalog events to silo-tracker-sync for Simkl and AniList scrobbling.",
+    "description_markdown": "Subscribes to Silo's durable `session.started`, `session.stopped`, `catalog.library.changed`, and `catalog.item.changed` events and forwards them via HTTP POST to an external `silo-tracker-sync` service.",
+    "setup_markdown": "1. Deploy `silo-tracker-sync` on a network reachable from Silo.\n2. Enter its `/webhook` URL (for example `http://silo-tracker-sync:3000/webhook`) and optional shared secret below.\n3. Click **Check Connection** to verify reachability and secret validation, then enable the plugin.",
+    "homepage_url": "https://github.com/dancoto/silo-plugin-tracker-webhook",
+    "source_url": "https://github.com/dancoto/silo-plugin-tracker-webhook",
+    "support_url": "https://github.com/dancoto/silo-plugin-tracker-webhook/issues",
+    "publisher_name": "dancoto",
+    "publisher_url": "https://github.com/dancoto",
+    "license_spdx": "MIT"
+  }
+}
